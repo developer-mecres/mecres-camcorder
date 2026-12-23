@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mecres Camcorder - UI mockups</title>
+<style>
+/* Theme: WhiteBear :designsystem (DsColorScheme light, FamilyDenBrand, DsDimens: 56dp tap, 16dp padding and card radius)
+   with SMS Organizer "Comfortable" type sizes (16 body, 14 secondary, 12 caption). 1px = 1dp. */
+:root{color-scheme:light;--p:#5b2a86;--pc:#eaddff;--onpc:#21005d;--bg:#fffbfe;--ink:#1d1b20;--mut:#49454f;--card:#f3edf7;--line:#79747e;--line2:#cac4d0;--page:#efeaf3;--red:#b3261e;--errc:#ffdad6;--onerrc:#410002;--okc:#e6f4e7;--ok:#2e7d32;--warnc:#fff3e0;--warn:#8a5300}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,system-ui,"Segoe UI",Arial,sans-serif;background:var(--page);color:var(--ink);padding:24px 16px 48px}
+.wrap{max-width:1560px;margin:0 auto}
+.brand{font-size:11px;letter-spacing:.3em;font-weight:700;line-height:14px}
+h1{font-size:22px;line-height:28px;font-weight:600}
+.wrap>p{color:var(--mut);max-width:70ch;font-size:14px;line-height:20px;margin-top:8px}
+h2{font-size:18px;margin:32px 0 4px;font-weight:600;color:var(--p)}
+h2+p{color:var(--mut);margin-bottom:16px;font-size:14px;line-height:20px}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{width:376px;max-width:100%}
+figcaption{margin-top:8px;font-size:13px;color:var(--mut);line-height:18px}
+.phone{width:376px;max-width:100%;height:736px;border:8px solid #1d1b20;border-radius:36px;background:var(--bg);overflow:hidden}
+.screen{height:100%;display:flex;flex-direction:column;gap:12px;padding:16px;font-size:16px;line-height:24px}
+.screen h3{font-size:22px;line-height:28px;font-weight:600}
+.screen p{color:var(--mut);font-size:16px}
+.lock{display:flex;align-items:center;gap:12px;min-height:56px}
+.lock.stack{flex-direction:column;gap:4px;text-align:center}
+.mark{width:40px;height:40px;flex:none}
+.stack .mark{width:88px;height:88px;margin-bottom:8px}
+.app{font-size:21px;font-weight:700;line-height:26px}
+.push{margin-top:auto}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:8px 16px;border-radius:28px;border:1px solid var(--p);background:var(--p);color:#fff;font-family:inherit;font-weight:500;font-size:16px;line-height:20px;cursor:pointer;text-align:center}
+.btn .ic{width:20px;height:20px}
+.btn.alt{background:transparent;color:var(--p);border-color:var(--line)}
+.btn.sm{min-height:48px;padding:6px 12px;font-size:14px}
+.btn.text{background:transparent;color:var(--p);border-color:transparent}
+.btn.red{background:var(--red);border-color:var(--red)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:var(--card)}
+.opt{display:flex;align-items:center;gap:16px;min-height:56px;padding:14px 16px;border:2px solid var(--line2);border-radius:16px;background:var(--card);cursor:pointer}
+.opt>.ic{color:var(--p)}
+.opt>span{flex:1;min-width:0}
+.opt b{display:block;font-size:18px;font-weight:500}
+.opt small{display:block;font-size:14px;line-height:20px;color:var(--mut)}
+.opt.on{border-color:var(--p)}
+.opt .tick{width:24px;height:24px;flex:none;fill:var(--p);visibility:hidden}
+.opt.on .tick{visibility:visible}
+.field{position:relative;margin-top:8px;flex:none}
+.field>span{position:absolute;top:-8px;left:12px;background:var(--bg);padding:0 4px;font-size:12px;line-height:16px;color:var(--mut)}
+select,input[aria-label]{width:100%;height:56px;font-family:inherit;font-size:16px;border:1px solid var(--line);border-radius:4px;padding:8px 16px;background:var(--bg);color:var(--ink)}
+textarea{display:block;width:100%;height:128px;font-family:inherit;font-size:16px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg);resize:none}
+.hero{height:200px;flex:none;border-radius:16px;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--p)}
+.hero .ic{width:72px;height:72px;stroke-width:1.5}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.dots i.on{background:var(--p)}
+.center{text-align:center}
+.big{width:128px;height:128px;flex:none;align-self:center;border-radius:50%;flex-direction:column;gap:4px;background:var(--red);border:6px solid var(--errc)}
+.btn.big .ic{width:36px;height:36px}
+.viewf{flex:1;min-height:0;border-radius:16px;background:linear-gradient(160deg,#3b3645,#1d1b20);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px}
+.count{font-size:96px;font-weight:600;line-height:1}
+.screen.rec{border:4px solid var(--red);border-radius:28px;padding:12px}
+.timer{display:flex;align-items:center;justify-content:center;gap:12px;font-size:40px;line-height:48px;font-weight:600;font-variant-numeric:tabular-nums}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--red);animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.dot{animation-duration:2s}}
+.reclabel{align-self:center;color:#fff;background:var(--red);border-radius:50px;padding:2px 16px;font-weight:700;font-size:14px;letter-spacing:.1em}
+.stop{min-height:64px;border-radius:32px;font-size:20px;font-weight:700}
+.square{width:20px;height:20px;background:#fff;border-radius:4px}
+.badge{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;border-radius:50px;padding:4px 12px;background:var(--pc);color:var(--onpc)}
+.badge .ic{width:14px;height:14px}
+.badge.ok{background:var(--okc);color:var(--ok)}
+.badge.warn{background:var(--warnc);color:var(--warn)}
+.badge.bad{background:var(--errc);color:var(--onerrc)}
+.item{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px 16px;background:var(--card);border-radius:16px;padding:12px}
+.thumb{height:60px;border-radius:8px;background:linear-gradient(150deg,#7d5a9e,#3b2058);color:#fff;display:flex;align-items:center;justify-content:center}
+.item b{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
+.item .pair{grid-column:1/-1}
+.bar{height:4px;background:var(--pc);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:62%;background:var(--p)}
+.top{display:flex;align-items:center;gap:4px;min-height:56px;margin:-8px -16px 0 -16px;padding:0 4px;font-size:22px;line-height:28px;font-weight:600;flex:none}
+.top .ic{width:48px;height:48px;padding:12px}
+.set{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:8px 0;min-height:56px;flex:none}
+.set>span{flex:1;min-width:0;font-size:16px}
+.set small{display:block;font-size:14px;line-height:20px;color:var(--mut)}
+.set em{font-style:normal;color:var(--p);font-weight:500;font-size:14px}
+.tog{width:52px;height:32px;flex:none;border-radius:16px;background:#e6e0e9;border:2px solid var(--line);position:relative;cursor:pointer}
+.tog:after{content:"";position:absolute;width:16px;height:16px;top:6px;inset-inline-start:6px;border-radius:50%;background:var(--line)}
+.tog[aria-checked=true]{background:var(--p);border-color:var(--p)}
+.tog[aria-checked=true]:after{width:24px;height:24px;top:2px;inset-inline-start:22px;background:#fff}
+.scroll{overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll>*{flex:none}
+.banner{display:flex;gap:16px;align-items:center;font-size:14px;line-height:20px;background:var(--pc);color:var(--onpc);border-radius:16px;padding:16px}
+.alert{width:72px;height:72px;flex:none;border-radius:50%;align-self:center;display:flex;align-items:center;justify-content:center;background:var(--pc);color:var(--p);margin-top:64px}
+.alert .ic{width:36px;height:36px}
+button:focus-visible,select:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+[hidden]{display:none!important}
+.screen>*{flex-shrink:0}
+.screen>.viewf,.screen>.scroll,.screen>.scrim,.screen>.web{flex-shrink:1}
+.notice{font-size:12px;line-height:16px;flex:none}
+.screen p.notice{font-size:12px}
+.notice a{color:var(--p);word-break:break-all}
+.btn:disabled{background:#e6e0e9;border-color:#e6e0e9;color:#79747e;cursor:default}
+.scrim{flex:1;margin:-16px;padding:24px;background:rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:center;min-height:0}
+.dlg{display:flex;flex-direction:column;gap:12px;background:var(--bg);border-radius:28px;padding:24px}
+.thumb.wide{height:72px;flex:none}
+.screen fieldset{border:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.screen .scroll{gap:12px;padding-top:2px}
+.why{display:block;font-size:13px;line-height:18px;color:var(--mut);margin-top:4px}
+.webbar{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:28px;padding:8px 16px;font-size:14px}
+.webbar .ic{width:16px;height:16px}
+.web{flex:1;display:flex;flex-direction:column;gap:12px;border:1px dashed var(--line2);border-radius:16px;padding:12px}
+.demo-opt{display:flex;gap:8px;align-items:center;margin-top:6px}
+.demo-opt input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mecres" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#7C3AED" stroke-width="1.4"/><circle cx="32" cy="5.8" r="0.85" fill="#7C3AED"/><circle cx="36.1" cy="6.12" r="0.85" fill="#7C3AED"/><circle cx="40.1" cy="7.08" r="0.85" fill="#7C3AED"/><circle cx="43.89" cy="8.66" r="0.85" fill="#7C3AED"/><circle cx="47.4" cy="10.8" r="0.85" fill="#7C3AED"/><circle cx="50.53" cy="13.47" r="0.85" fill="#7C3AED"/><circle cx="53.2" cy="16.6" r="0.85" fill="#7C3AED"/><circle cx="55.34" cy="20.11" r="0.85" fill="#7C3AED"/><circle cx="56.92" cy="23.9" r="0.85" fill="#7C3AED"/><circle cx="57.88" cy="27.9" r="0.85" fill="#7C3AED"/><circle cx="58.2" cy="32" r="0.85" fill="#7C3AED"/><circle cx="57.88" cy="36.1" r="0.85" fill="#7C3AED"/><circle cx="56.92" cy="40.1" r="0.85" fill="#7C3AED"/><circle cx="55.34" cy="43.89" r="0.85" fill="#7C3AED"/><circle cx="53.2" cy="47.4" r="0.85" fill="#7C3AED"/><circle cx="50.53" cy="50.53" r="0.85" fill="#7C3AED"/><circle cx="47.4" cy="53.2" r="0.85" fill="#7C3AED"/><circle cx="43.89" cy="55.34" r="0.85" fill="#7C3AED"/><circle cx="40.1" cy="56.92" r="0.85" fill="#7C3AED"/><circle cx="36.1" cy="57.88" r="0.85" fill="#7C3AED"/><circle cx="32" cy="58.2" r="0.85" fill="#7C3AED"/><circle cx="27.9" cy="57.88" r="0.85" fill="#7C3AED"/><circle cx="23.9" cy="56.92" r="0.85" fill="#7C3AED"/><circle cx="20.11" cy="55.34" r="0.85" fill="#7C3AED"/><circle cx="16.6" cy="53.2" r="0.85" fill="#7C3AED"/><circle cx="13.47" cy="50.53" r="0.85" fill="#7C3AED"/><circle cx="10.8" cy="47.4" r="0.85" fill="#7C3AED"/><circle cx="8.66" cy="43.89" r="0.85" fill="#7C3AED"/><circle cx="7.08" cy="40.1" r="0.85" fill="#7C3AED"/><circle cx="6.12" cy="36.1" r="0.85" fill="#7C3AED"/><circle cx="5.8" cy="32" r="0.85" fill="#7C3AED"/><circle cx="6.12" cy="27.9" r="0.85" fill="#7C3AED"/><circle cx="7.08" cy="23.9" r="0.85" fill="#7C3AED"/><circle cx="8.66" cy="20.11" r="0.85" fill="#7C3AED"/><circle cx="10.8" cy="16.6" r="0.85" fill="#7C3AED"/><circle cx="13.47" cy="13.47" r="0.85" fill="#7C3AED"/><circle cx="16.6" cy="10.8" r="0.85" fill="#7C3AED"/><circle cx="20.11" cy="8.66" r="0.85" fill="#7C3AED"/><circle cx="23.9" cy="7.08" r="0.85" fill="#7C3AED"/><circle cx="27.9" cy="6.12" r="0.85" fill="#7C3AED"/><path d="M29.98 8.89 A23.2 23.2 0 0 1 34.02 8.89 L33.67 12.87 A19.2 19.2 0 0 0 30.33 12.87 Z M38 9.59 A23.2 23.2 0 0 1 41.8 10.97 L40.11 14.6 A19.2 19.2 0 0 0 36.97 13.45 Z M45.31 13 A23.2 23.2 0 0 1 48.4 15.6 L45.58 18.42 A19.2 19.2 0 0 0 43.01 16.27 Z M51 18.69 A23.2 23.2 0 0 1 53.03 22.2 L49.4 23.89 A19.2 19.2 0 0 0 47.73 20.99 Z M54.41 26 A23.2 23.2 0 0 1 55.11 29.98 L51.13 30.33 A19.2 19.2 0 0 0 50.55 27.03 Z M55.11 34.02 A23.2 23.2 0 0 1 54.41 38 L50.55 36.97 A19.2 19.2 0 0 0 51.13 33.67 Z M53.03 41.8 A23.2 23.2 0 0 1 51 45.31 L47.73 43.01 A19.2 19.2 0 0 0 49.4 40.11 Z M48.4 48.4 A23.2 23.2 0 0 1 45.31 51 L43.01 47.73 A19.2 19.2 0 0 0 45.58 45.58 Z M41.8 53.03 A23.2 23.2 0 0 1 38 54.41 L36.97 50.55 A19.2 19.2 0 0 0 40.11 49.4 Z M34.02 55.11 A23.2 23.2 0 0 1 29.98 55.11 L30.33 51.13 A19.2 19.2 0 0 0 33.67 51.13 Z M26 54.41 A23.2 23.2 0 0 1 22.2 53.03 L23.89 49.4 A19.2 19.2 0 0 0 27.03 50.55 Z M18.69 51 A23.2 23.2 0 0 1 15.6 48.4 L18.42 45.58 A19.2 19.2 0 0 0 20.99 47.73 Z M13 45.31 A23.2 23.2 0 0 1 10.97 41.8 L14.6 40.11 A19.2 19.2 0 0 0 16.27 43.01 Z M9.59 38 A23.2 23.2 0 0 1 8.89 34.02 L12.87 33.67 A19.2 19.2 0 0 0 13.45 36.97 Z M8.89 29.98 A23.2 23.2 0 0 1 9.59 26 L13.45 27.03 A19.2 19.2 0 0 0 12.87 30.33 Z M10.97 22.2 A23.2 23.2 0 0 1 13 18.69 L16.27 20.99 A19.2 19.2 0 0 0 14.6 23.89 Z M15.6 15.6 A23.2 23.2 0 0 1 18.69 13 L20.99 16.27 A19.2 19.2 0 0 0 18.42 18.42 Z M22.2 10.97 A23.2 23.2 0 0 1 26 9.59 L27.03 13.45 A19.2 19.2 0 0 0 23.89 14.6 Z" fill="#7C3AED"/><circle cx="32" cy="32" r="16.2" fill="none" stroke="#C4B5FD" stroke-width="1.2"/><path d="M32 20.5 L41.96 26.25 L41.96 37.75 L32 43.5 L22.04 37.75 L22.04 26.25 Z" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round"/><polygon points="32,25.8 37.37,28.9 37.37,35.1 32,38.2 26.63,35.1 26.63,28.9" fill="#C4B5FD"/></symbol></svg>
+<div class="wrap">
+<div class="lock"><svg class="mark" aria-hidden="true"><use href="#mecres"/></svg><div><div class="brand">MECRES</div><h1>Camcorder</h1></div></div>
+<p>UI mockups for a simple record-and-upload-to-YouTube app. The first phone works: tap Record. Speaker buttons read the screen aloud using this browser's voice (the real app's voice will differ). Other buttons are for show.</p>
+<main id="main"></main>
+</div>
+<script>
+"use strict";
+const P={
+video:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/>',
+speak:'<path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+link:'<path d="M10 14l4-4M9 7l2-2a4 4 0 016 6l-2 2M15 17l-2 2a4 4 0 01-6-6l2-2"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+play:'<path d="M7 4l13 8-13 8z"/>',
+share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.5 10.5l7-4M8.5 13.5l7 4"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',
+check:'<path d="M4 12l5 6L20 6"/>',
+wifi:'<path d="M2 9c6-6 14-6 20 0M5 13c4-4 10-4 14 0M9 17c2-2 4-2 6 0M12 20h0"/>',
+up:'<path d="M12 20V5M5 12l7-7 7 7"/>',
+retry:'<path d="M20 12a8 8 0 11-3-6M18 2v5h-5"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 115 2c-2 1-2 2-2 3M12 17h0"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>',
+chat:'<path d="M4 4h16v12H9l-5 4z"/>',
+disk:'<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>'};
+const I=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const B=(icon,text,cls="",attr="")=>`<button type="button" class="btn ${cls}" ${attr}>${icon?I(icon):""}<span>${text}</span></button>`;
+const MARK='<svg class="mark" aria-hidden="true"><use href="#mecres"/></svg>';
+const brand=`<div class="lock">${MARK}<div><div class="brand">MECRES</div><div class="app">Camcorder</div></div></div>`;
+const stack=`<div class="lock stack">${MARK}<div class="brand">MECRES</div><div class="app">Camcorder</div></div>`;
+const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-2 15l-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8z"/></svg>';
+const field=(label,control)=>`<div class="field"><span>${label}</span>${control}</div>`;
+const bar=t=>`<div class="top">${I("back")}<span>${t}</span></div>`;
+const phone=(body,cap,o="")=>`<figure><div class="phone"><div class="screen" ${o}>${body}</div></div><figcaption>${cap}</figcaption></figure>`;
+const group=(title,desc,phones)=>`<section><h2>${title}</h2><p>${desc}</p><div class="row">${phones.join("")}</div></section>`;
+const LANGS=["English","中文（简体）","हिन्दी","Español","العربية","Français","বাংলা","Português","Русский","اردو","Bahasa Indonesia","Deutsch","日本語","मराठी","తెలుగు","Türkçe","தமிழ்","粵語","Tiếng Việt","Filipino","한국어","فارسی","Hausa","Kiswahili","Basa Jawa","Italiano","ਪੰਜਾਬੀ","ગુજરાતી","ไทย","ಕನ್ನಡ","አማርኛ","മലയാളം","Polski","Українська","Bahasa Melayu"];
+const langSel=`<select aria-label="Language">${LANGS.map(l=>`<option>${l}</option>`).join("")}</select>`;
+/* Spoken phrases, word for word from LOCALIZATION-AND-VOICE.md section 3. Screens show the same words. */
+const V={
+onb_1:"Record a video, and it goes to your YouTube channel.",
+onb_2:"Big buttons. You always know when you are recording.",
+onb_3:"Your videos stay out of the phone's main gallery.",
+login:"Sign in with your Google account. We never see your password.",
+visibility:"Choose who can watch. Unlisted: anyone with the link. Private: only you. Public: everyone.",
+del:"After a successful upload, should we delete the copy on this phone? If you say no, it stays here. We can't bring the original back from YouTube.",
+privacy:"Please read how we handle your data, then tap Accept to go on.",
+permissions:"We need the camera and the microphone to record your videos.",
+auto:"Should we upload each new video for you? If you say no, you tap Upload each time.",
+kids:"Are your videos made for children to watch? Filming your children does not by itself mean yes.",
+test:"Try a short test. This one is never uploaded."};
+/* YouTube API Terms 9.1 text, as given in ARCHITECTURE.md section 2. Do not reword. */
+const NOTICE=`<p class="notice">By clicking 'upload,' you certify that the content you are uploading complies with the YouTube Terms of Service (including the YouTube Community Guidelines) at <a href="http://m.youtube.com/terms" target="_blank" rel="noopener noreferrer">http://m.youtube.com/terms</a>. Please be sure not to violate others' copyright or privacy rights.</p>`;
+const listen=t=>B("speak","Listen","text",`data-say="${t}"`);
+const dots=n=>`<div class="dots">${Array.from({length:11},(_,i)=>`<i class="${i===n?"on":""}"></i>`).join("")}</div>`;
+const opt=(icon,t,d,on)=>`<div class="opt ${on?"on":""}" role="radio" tabindex="0" aria-checked="${!!on}">${I(icon)}<span><b>${t}</b><small>${d}</small></span>${TICK}</div>`;
+const set=(t,sub,right)=>`<div class="set"><span>${t}${sub?`<small>${sub}</small>`:""}</span>${right}</div>`;
+const tog=(on,label)=>`<button type="button" class="tog" role="switch" aria-checked="${on}" aria-label="${label}"></button>`;
+const head=(icon,h,t)=>`<div class="alert">${I(icon)}</div><h3 class="center">${h}</h3><p class="center">${t}</p>`;
+const msg=(icon,h,t,...btns)=>`${head(icon,h,t)}<div class="push"></div>${btns.map((b,i)=>B("",b,i?"alt":"")).join("")}`;
+const dialog=(h,t,btns,extra="")=>`<div class="scrim"><div class="dlg" role="dialog" aria-label="${h}"><h3>${h}</h3><p>${t}</p>${extra}${btns}</div></div>`;
+
+/* ---------- setup ---------- */
+const picker=field("Language",langSel);
+const step=(n,body,say,action,pick=false)=>`${pick?picker:""}${body}<div class="push"></div>${listen(say)}${dots(n)}${action}`;
+const slide=(n,icon,text)=>phone(step(n,`<div class="hero">${I(icon)}</div><h3 class="center">${text}</h3>`,text,B("","Next"),true),`Step ${n+1} of 11.`);
+const choice=(n,title,say,options,note="",extra="")=>step(n,`<h3>${title}</h3>${note?`<p>${note}</p>`:""}${options}${extra}`,say,B("","Next","",'data-next disabled'));
+const setup=[
+ phone(step(0,`${brand}<h3 class="center">Privacy and terms</h3><p class="center">${V.privacy}</p>${B("","Privacy policy","alt sm")}${B("","YouTube Terms of Service","alt sm")}${B("","Google Privacy Policy","alt sm")}${set("Share usage and crash reports","Off until you say yes",tog(false,"Share usage and crash reports"))}`,V.privacy,B("check","Accept"),true),"Step 1. Nothing is collected before Accept."),
+ slide(1,"video",V.onb_1),slide(2,"check",V.onb_2),slide(3,"lock",V.onb_3),
+ phone(step(4,`${head("mic","Camera and microphone",V.permissions)}`,V.permissions,B("","Allow")),"Step 5. Then Android asks."),
+ phone(step(5,`${stack}<h3 class="center">Sign in</h3><p class="center">${V.login}</p>`,V.login,B("user","Sign in with Google")+B("","Later","alt")),"Step 6. Google's own page opens. Recording works without signing in."),
+ phone(choice(6,"Who can see your videos?",V.visibility,opt("link","Unlisted",'Anyone who has the link<br><span class="badge">Recommended</span>')+opt("lock","Private","Only you")+opt("globe","Public","Everyone"),V.visibility),"Step 7. Nothing preselected. Try it: Next turns on after a choice."),
+ phone(choice(7,"Are your videos made for children?",V.kids,opt("user","Yes","Made for Kids")+opt("user","No","Not made for Kids"),V.kids,"<p>This is about who watches, not who is in the video.</p>"),"Step 8. Nothing preselected."),
+ phone(choice(8,"Upload automatically?",V.auto,opt("up","Yes","Upload each new video after 10 seconds")+opt("phone","No","I tap Upload each time"),V.auto,NOTICE),"Step 9. A clear choice, with the YouTube notice."),
+ phone(choice(9,"Delete from this phone after upload?",V.del,opt("trash","Yes","Delete after YouTube has processed it")+opt("phone","No","Keep it on this phone"),V.del),"Step 10. Nothing preselected."),
+ phone(step(10,`${head("video","Test recording",V.test)}`,V.test,B("video","Record 5 seconds")+B("","Skip","alt")),"Step 11. Never uploaded.")];
+
+/* ---------- home, recording, review ---------- */
+const home=`${brand}<p>Signed in. Ready to record.</p><div class="push"></div>${B("video","Record","big",'data-act="rec"')}<p class="center">Tap to record</p><div class="push"></div>${B("grid","My videos","alt")}${B("gear","Settings","alt")}`;
+const count=n=>`<h3 class="center">Get ready</h3><div class="viewf" role="status"><div class="count">${n}</div><div>Recording starting</div></div>${B("","Cancel","alt",'data-act="cancel"')}`;
+const stopBtn=B("","STOP","red stop",'data-act="stop"').replace("<span>",'<i class="square"></i><span>');
+const recording=(t,note="",sound="Camera view")=>`<div class="timer"><span class="dot"></span><span data-timer>${t}</span></div><div class="reclabel">RECORDING</div><div class="viewf">${I("video")}<div>${sound}</div></div>${note?`<div class="banner">${I("clock")}<span>${note}</span></div>`:""}${stopBtn}`;
+const select=(label,opts,sel)=>field(label,`<select aria-label="${label}">${opts.map(o=>`<option${o===sel?" selected":""}>${o}</option>`).join("")}</select>`);
+/* mode: "manual" (Upload button), "auto" (10 s countdown), "held" (not uploaded), "sending" (fields locked) */
+function review(len,mode="manual"){
+  const fields=`<p>Saved on this phone. ${len}</p><div class="thumb wide">${I("play")}</div>${field("Title",'<input aria-label="Title" value="Video, 23 December, 3:15 PM">')}${field("Description (optional)",'<input aria-label="Description (optional)">')}${select("Who can see it",["Unlisted: anyone with the link","Private: only you","Public: everyone"])}${select("Made for children?",["No, not made for Kids","Yes, made for Kids"])}`;
+  const actions={
+    manual:B("up","Upload","",'data-act="send"'),
+    auto:`<p class="center" role="status">Uploading in <b data-left>10</b> seconds</p><div class="pair">${B("","Wait","alt",'data-act="wait"')}${B("up","Upload now","",'data-act="send"')}</div>`,
+    held:`<span class="badge warn">${I("clock")}Not uploaded yet</span>${B("up","Upload","",'data-act="send"')}`,
+    sending:`<span class="badge">${I("up")}Uploading</span><div class="bar"><i></i></div>`}[mode];
+  return `<h3>${I("check")} Recording stopped</h3><div class="scroll" tabindex="0">${mode==="sending"?`<fieldset disabled>${fields}</fieldset>`:fields}</div>${mode==="sending"?"":NOTICE}${actions}${B("video","Home","text",'data-act="home"')}`;
+}
+
+/* ---------- gallery ---------- */
+const item=(t,badge,action="Play",extra="")=>`<div class="item"><div class="thumb">${I("play")}</div><div><b>${t}</b>${badge}${extra}</div><div class="pair">${action==="Upload"?B("up","Upload","sm"):action==="Retry"?B("retry","Retry","sm"):B("play","Play","sm")}${B("share","Share","sm alt")}</div></div>`;
+const badge=(cls,icon,text)=>`<span class="badge ${cls}">${I(icon)}${text}</span>`;
+const list=(banner,items)=>`${bar("My videos")}${banner}<div class="scroll gap" tabindex="0">${items}</div>`;
+const gallery=list(NOTICE,
+ item("Birthday",badge("warn","clock","Not uploaded yet"),"Upload")+
+ item("First steps",badge("","up","Uploading 40%"),"Play",'<div class="bar"><i></i></div>')+
+ item("Garden",badge("ok","check","On YouTube"))+
+ item("Picnic",badge("warn","wifi","Waiting for Wi-Fi"),"Play",B("","Use mobile data","text sm"))+
+ item("School play",badge("bad","help","Failed"),"Retry",'<small class="why">YouTube could not process this file.</small>'));
+const player=`${bar("Garden")}<div class="viewf">${I("play")}<div>00:42</div></div>${badge("ok","check","On YouTube &middot; Unlisted")}${B("play","Play")}${B("share","Share","alt")}${B("trash","Delete from phone","alt")}`;
+const shareSheet=(warn)=>dialog("Share","What do you want to send?",B("link","Send the link")+B("video","Send the video file","alt")+B("","Cancel","text"),warn?`<div class="banner">${I("lock")}<span>This video is private. Only you can open this link. You can change this in YouTube.</span></div>`:"");
+
+const recordStates=[
+ phone(`${brand}<div class="banner">${I("disk")}<span>About 12 minutes of video space left.</span></div><div class="push"></div>${B("video","Record","big")}<p class="center">Tap to record</p><div class="push"></div>${B("","Free up space","alt")}`,"Low space: shown under 30 minutes left."),
+ phone(msg("disk","Phone is full","Free some space, then record again.","Free up space","My videos"),"Under 500 MB: recording does not start."),
+ phone(msg("mic","Camera is off","Allow the camera so Camcorder can record.","Open phone settings","Not now"),"Camera permission refused."),
+ phone(msg("mic","Record without sound?","The microphone is off. Your video would be silent.","Allow microphone","Record without sound","Cancel"),"Never records silently without asking."),
+ phone(recording("00:08","No sound is being recorded.","Camera view, no sound"),"Recording without sound says so.",'data-rec'),
+ phone(recording("13:00","Your channel allows 15 minutes for now. Recording will go on."),"Gentle note at 13:00. It does not stop.",'data-rec'),
+ phone(`<div class="timer">00:42</div><h3 class="center">Saving&hellip;</h3><div class="viewf" role="status">${I("clock")}<div>Please wait</div></div>`,"Saving: timer frozen, no red."),
+ phone(msg("check","We rescued a video","The app closed while recording. Your video is saved.","Play","Later"),"Found at next launch."),
+ phone(msg("help","This video is damaged","We keep it for 30 days.","Try again","Contact Support"),"Damaged file."),
+ phone(msg("user","Verify your YouTube channel","This video is over 15 minutes. It is safe on this phone and uploads after you verify.","Open youtube.com/verify","Later"),"Over 15 minutes on an unverified channel.")];
+
+const uploadStates=[
+ phone(msg("wifi","No internet","Your video is safe on this phone. It uploads when you are back online.","OK"),"No internet."),
+ phone(msg("clock","Camcorder reached today's limit","Your video is safe on this phone. We will try again after midnight, US Pacific time.","Send with the YouTube app","Wait"),"The limit for all Camcorder users together."),
+ phone(dialog("Did it upload?","Did the YouTube app upload your video?",B("","Yes")+B("","No","alt")),"Asked on return. No puts it back in the queue."),
+ phone(msg("clock","Your channel's daily limit","YouTube allows no more uploads for your channel today. We will try tomorrow. Your video is safe on this phone.","OK"),"The channel's own limit."),
+ phone(list("",item("Garden",badge("warn","help","Sent, not confirmed"),"Play",'<small class="why">We could not check it on YouTube. It is kept on this phone.</small>')),"Sent, not confirmed."),
+ phone(dialog("Upload again?","This may already be on YouTube. Check your channel first, or you may get two copies.",NOTICE+B("up","Upload again")+B("","Cancel","alt")),"Never re-uploads by itself."),
+ phone(list(NOTICE,item("Picnic",badge("warn","user","Recorded for another account"),"Play",B("up","Upload to this account instead","sm"))),"Stays paused until you choose."),
+ phone(dialog("Upload to Grandma's channel?","This video was recorded for another account.",NOTICE+B("up","Upload")+B("","Cancel","alt")),"Confirmation names the new channel."),
+ phone(dialog("Upload 3 earlier videos?","They were recorded while you were signed out. Upload to Grandma's channel?",NOTICE+B("up","Upload")+B("","Not now","alt")),"Asked once after sign-in."),
+ phone(msg("user","You are signed out","Sign in again. Your videos stay on this phone.","Sign in","Later"),"Signed out or access removed."),
+ phone(msg("video","No YouTube channel yet","Make a free channel, then come back.","Create channel","Use another account"),"No channel.")];
+
+const confirms=[
+ phone(dialog("Delete the only copy?","This video is not on YouTube. If you delete it, it is gone.",B("trash","Delete","red")+B("","Keep","alt")),"Not uploaded."),
+ phone(dialog("Delete from phone?","This removes it from your phone. It stays on YouTube.",B("trash","Delete","red")+B("","Keep","alt")),"Already on YouTube."),
+ phone(dialog("Log out?","2 videos have not finished.",B("","Finish first")+B("","Keep them on this phone","alt")+B("","Cancel","text")),"Log out or switch with pending videos."),
+ phone(dialog("Make videos Public?","Everyone on YouTube can watch them.",B("globe","Yes, Public")+B("","Cancel","alt")),"Second confirmation for Public.")];
+
+const settings=`${bar("Settings")}<div class="scroll" tabindex="0">${set("Spoken announcements","Off means simple tones",tog(true,"Spoken announcements"))}${set("Who can see","New videos","<em>Unlisted</em>")}${set("Upload automatically","After 10 seconds",tog(false,"Upload automatically"))}${set("Delete after upload","From this phone",tog(false,"Delete after upload"))}${set("Video quality","720p suits slow internet","<em>1080p</em>")}${set("Use mobile data","Off means Wi-Fi only",tog(false,"Use mobile data"))}${set("Language","","<em>English</em>")}${set("YouTube account","Grandma's channel","")}<div class="pair">${B("","Log out","sm alt")}${B("","Switch account","sm")}</div>${set("Share usage and crash reports","No video, title or name",tog(false,"Share usage and crash reports"))}${set("Privacy policy","","<em>Open</em>")}${set("Terms","","<em>Open</em>")}${set("Google permissions","Remove access at Google","<em>Open</em>")}<div class="banner">${I("help")}<span>If you uninstall Camcorder, videos not yet on YouTube are lost.</span></div>${B("help","Help &amp; support","sm alt")}</div>`;
+const webTop=`<div class="webbar">${I("lock")}<span dir="ltr">mecres.com/support</span></div>`;
+const help=[
+ phone(settings,"Scroll inside the phone to see all."),
+ phone(`${bar("Help & support")}${B("mail","Contact Support")}${B("chat","Send Feedback","alt")}<div class="set"><span>How do I upload again?<small>Open My videos, tap Retry.</small></span></div><div class="set"><span>Where are my videos?<small>Inside Camcorder, under My videos.</small></span></div>`,"Help &amp; support menu."),
+ phone(`${bar("Contact Support")}${webTop}<div class="web"><p>Support web page</p>${field("Your email (for a reply)",'<input aria-label="Your email (for a reply)">')}${field("What went wrong?",'<textarea aria-label="What went wrong?"></textarea>')}${B("mail","Contact Support")}</div>`,"The mecres.com support page in a locked web view."),
+ phone(`${bar("Send Feedback")}${webTop}<div class="web"><p>Feedback web page</p>${field("Tell us more (optional)",'<textarea aria-label="Tell us more (optional)"></textarea>')}${B("chat","Send Feedback")}</div>`,"Feedback uses the same locked page."),
+ phone(`${bar("Contact Support")}${msg("wifi","No internet","Try again when you are online, or visit mecres.com/support on another device.","Retry page")}`,"Offline: message, retry and the address. Nothing is queued.")];
+
+document.getElementById("main").innerHTML=[
+group("1. Try it: record","Recording has a red frame, blinking dot, timer and a wide STOP button. Voice or tones finish before the microphone starts.",[
+ phone(home,'<b>Interactive.</b> Tap Record. <label class="demo-opt"><input type="checkbox" id="tones">Simple tones instead of voice</label><label class="demo-opt"><input type="checkbox" id="autoup">Auto-upload is on</label>','id="demo"'),
+ phone(count(3),"Countdown 3, 2, 1. Cancel stops it."),
+ phone(recording("00:42"),"Recording.",'data-rec'),
+ phone(review("Length 00:42."),"Review, auto-upload off."),
+ phone(review("Length 00:42.","auto"),"Auto-upload on: 10 seconds, with Wait. Touching a field also stops it."),
+ phone(review("Length 00:42.","held"),"After Wait: it never goes by itself.")]),
+group("2. Set up","One idea per screen. Listen reads the screen's words aloud.",setup),
+group("3. Recording problems","The video is never lost without saying so.",recordStates),
+group("4. My videos","Kept in the app's own storage, not the camera folder, so photo backup apps do not pick them up.",[
+ phone(gallery,"Status in words and icons. Waiting for Wi-Fi appears only after Upload was tapped. The list scrolls."),
+ phone(player,"Player."),
+ phone(shareSheet(false),"Share asks: link or file."),
+ phone(shareSheet(true),"Private video: warning.")]),
+group("5. Uploading problems","Plain words and what happens next.",uploadStates),
+group("6. Are you sure?","Asked before anything that cannot be undone or that others can see.",confirms),
+group("7. Settings and help","One setting per row. Changes save at once.",help),
+group("8. Right to left","Arabic home screen. The layout mirrors. Product and company names stay as written.",[
+ phone(`${brand}<p>تم تسجيل الدخول. جاهز للتسجيل.</p><div class="push"></div>${B("video","سجّل","big")}<p class="center">اضغط للبدء</p><div class="push"></div>${B("grid","مقاطعي","alt")}${B("gear","الإعدادات","alt")}`,"Arabic (needs review by a native speaker).",'dir="rtl" lang="ar"')])
+].join("");
+document.querySelectorAll("[data-rec]").forEach(e=>e.classList.add("rec"));
+
+/* Demo state machine. "run" is a generation number: every state change bumps it,
+   so timers and speech callbacks left over from an earlier state do nothing. */
+const demo=document.getElementById("demo");
+let run=0,timers=[],audio=null,started=0,len="00:00",state="idle";
+const synth=window.speechSynthesis||null;
+function say(text,done){
+  if(!synth)return;synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";
+  if(done)u.onend=u.onerror=done;
+  synth.speak(u);
+}
+/* One short tone; "to" makes it glide (falling tone for stop). */
+function beep(freq,to){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audio=audio||new AC();audio.resume();
+  const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
+  o.frequency.setValueAtTime(freq,now);if(to)o.frequency.linearRampToValueAtTime(to,now+.25);
+  g.gain.value=.15;o.connect(g);g.connect(audio.destination);o.start();o.stop(now+.25);
+}
+const checked=id=>document.getElementById(id).checked;
+function reset(){run++;timers.forEach(clearTimeout);timers=[];if(synth)synth.cancel();return run}
+function later(id,ms,fn){timers.push(setTimeout(()=>{if(id===run)fn()},ms))}
+function show(html,rec){demo.innerHTML=html;demo.classList.toggle("rec",!!rec);const b=demo.querySelector("button[data-act]");if(b)b.focus({preventScroll:true})}
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function countdown(){
+  if(state!=="idle")return;state="count";const id=reset();
+  show(count(3));
+  if(checked("tones")||!synth){ /* all three beeps end before recording starts */
+    beep(660);later(id,1000,()=>{show(count(2));beep(660)});later(id,2000,()=>{show(count(1));beep(990)});later(id,3000,()=>record(id));return;
+  }
+  say("Recording starting");
+  later(id,1600,()=>{show(count(3));say("3")});
+  later(id,2600,()=>{show(count(2));say("2")});
+  /* record only after the last clip has ended, plus the 250 ms guard gap */
+  later(id,3600,()=>{show(count(1));say("1",()=>{if(id===run)later(id,250,()=>record(id))})});
+  later(id,8000,()=>{synth.cancel();later(id,250,()=>{beep(990);later(id,500,()=>record(id))})});
+}
+function record(id){
+  if(state!=="count"||id!==run)return;
+  state="rec";id=reset();started=performance.now();
+  show(recording("00:00"),true);
+  (function tick(){const t=demo.querySelector("[data-timer]");if(t)t.textContent=fmt(Math.floor((performance.now()-started)/1000));later(id,200,tick)})();
+}
+function stop(){
+  if(state!=="rec")return;state="done";const id=reset();
+  len=fmt(Math.floor((performance.now()-started)/1000));
+  if(checked("tones")||!synth)beep(660,330);else say("Recording stopped");
+  const auto=checked("autoup");
+  show(review("Length "+len+".",auto?"auto":"manual"));
+  if(!auto)return;
+  let left=10;
+  (function tick(){later(id,1000,()=>{if(--left<=0){send();return}const e=demo.querySelector("[data-left]");if(e)e.textContent=left;tick()})})();
+}
+/* Stop the 10 s countdown but keep what the user typed: only the action area changes. */
+function hold(){
+  if(state!=="done"||!demo.querySelector("[data-left]"))return;
+  reset();
+  const pair=demo.querySelector(".pair"),note=pair.previousElementSibling;
+  note.outerHTML=`<span class="badge warn">${I("clock")}Not uploaded yet</span>`;
+  pair.outerHTML=B("up","Upload","",'data-act="send"');
+}
+function send(){if(state!=="done")return;state="sent";reset();show(review("Length "+len+".","sending"))}
+function goHome(){reset();state="idle";show(home)}
+function pick(o){
+  o.parentElement.querySelectorAll(":scope>.opt").forEach(n=>{n.classList.toggle("on",n===o);n.setAttribute("aria-checked",n===o)});
+  const next=o.closest(".screen").querySelector("[data-next]");if(next)next.disabled=false;
+}
+demo.addEventListener("focusin",e=>{if(e.target.matches("input,select"))hold()});
+document.addEventListener("keydown",e=>{const o=e.target.closest(".opt");if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(o)}});
+document.addEventListener("click",e=>{
+  const sw=e.target.closest(".tog");
+  if(sw){sw.setAttribute("aria-checked",sw.getAttribute("aria-checked")!=="true");return}
+  const o=e.target.closest(".opt");
+  if(o){pick(o);return}
+  const s=e.target.closest("[data-say]");
+  if(s){if(state!=="count"&&state!=="rec")say(s.dataset.say);return}
+  const a=e.target.closest("#demo [data-act]");
+  if(a)({rec:countdown,cancel:goHome,stop:stop,home:goHome,wait:hold,send:send})[a.dataset.act]();
+});
+</script>
+</body>
+</html>
