@@ -1,5 +1,7 @@
 # Design review, 2026-12-23
 
+> **History.** Section numbers refer to the 2026-12-23 version of ARCHITECTURE.md. The design was rewritten on 2026-12-24.
+
 Paper review of `ARCHITECTURE.md` (A), `LOCALIZATION-AND-VOICE.md` (V) and `mockups.html` (M). No code exists, so nothing was run on a phone or against the real API. M was being restyled during the review, so **its issues are listed, not fixed**.
 
 ## Fixed in the .md files

@@ -124,6 +124,7 @@ body{padding:16px}
 .side .lock{min-height:0}
 .note{background:var(--warnc);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:13px;line-height:18px;font-weight:500}
 .ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#later{grid-column:1/-1}
 .side details{background:var(--bg);border:1px solid var(--line2);border-radius:12px}
 .side summary{cursor:pointer;padding:12px;font-size:14px;font-weight:500;color:var(--p)}
 .sits{display:flex;flex-direction:column;padding:0 6px 8px;max-height:50vh;overflow:auto}
@@ -273,6 +274,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <button type="button" class="btn alt sm" id="back">Back</button>
     <button type="button" class="btn alt sm" id="restart">Restart</button>
     <details id="sit"><summary>Try a situation</summary><div class="sits"><div class="regions" id="regions" role="group" aria-label="Demo: region">Region: <button type="button" data-region="eu" aria-pressed="true">EU/UK</button><button type="button" data-region="other" aria-pressed="false">Other</button></div><div id="sits" style="display:contents"></div></div></details>
+    <button type="button" class="btn alt sm" id="later" hidden>24 hours later</button>
   </div>
 </aside>
 <div class="phone" id="phone">
@@ -340,7 +342,7 @@ const LANGS=["English","中文（简体）","हिन्दी","Español","ا�
 const VIS={unlisted:"Unlisted",private:"Private",public:"Public"};
 const fresh=()=>({
   cfg:{lang:"English",visibility:"",kids:"",auto:"",del:"",quality:"FHD",shape:"9:16",voice:true,data:false,silence:false,reports:null,size:"Comfortable",theme:"System"},
-  account:"",happy:false,happyAt:0,rated:false,ratePending:false,zips:{},uploads:0,lastPrompt:0,asked:{},freed:0,freedShown:false,channel:false,verified:false,setup:true,dcim:false,picked:{},gp:{},dnd:false,offline:false,nextId:4,silenced:0,
+  account:"",happy:false,happyAt:0,rated:false,ratePending:false,zips:{},uploads:0,lastPrompt:0,asked:{},freed:0,channel:false,verified:false,setup:true,picked:{},gp:{},dnd:false,offline:false,nextId:4,silenced:0,
   videos:[
     {id:1,title:"Birthday",len:42,mb:240,state:"local"},
     {id:2,title:"Garden",len:65,state:"done",vis:"unlisted"},
@@ -403,7 +405,7 @@ function render(changed){
   if(!changed){app.querySelector(".body").scrollTop=top;const f=again&&app.querySelector(again);if(f)f.focus({preventScroll:true})}
   if(changed)(app.querySelector(".dlg button")||scr).focus({preventScroll:true});
 }
-/* The "space freed" line, shown once, only after a phone copy really was removed. */
+/* The "space freed" line, shown after phone copies really were removed. */
 const freedText=()=>`Done. ${size(S.freed)} of space is now free on your phone.`;
 function layout(html){
   if(S.freed&&["home","gallery","review","player"].includes(cur.name)){
@@ -453,7 +455,7 @@ const SAY={
   notice:"This app is experimental. It depends completely on Google's terms and conditions. If Google changes its terms or no longer allows uploads to YouTube, or changes its APIs, the app will stop working and we will let you know when that happens. Enjoy it while it works. We will make sure none of your unsaved videos are lost as long as this app is installed. Your understanding and support are highly appreciated.",
   privacy:"Please read how we handle your data, then tap Accept. Next, we need the camera and the microphone to record your videos.",
   signin:"Sign in with your Google account. We never see your password. Then we check that you have a YouTube channel.",
-  choices:"Choose who can watch, whether your videos are made for children, whether to upload by itself, and whether to delete the phone copy after upload.",
+  choices:"Choose who can watch, whether your videos are made for children, whether to upload by itself, and whether to delete the phone copy a day after upload.",
   existing:"You can also upload videos that are already on this phone."};
 const nextStep=()=>{const i=STEPS.indexOf(cur.name);i<STEPS.length-1?go(STEPS[i+1]):home()};
 const langField=()=>field("Language",`<select aria-label="Language" data-set="lang">${LANGS.map(l=>`<option${l===S.cfg.lang?" selected":""}>${l}</option>`).join("")}</select>`);
@@ -464,7 +466,7 @@ const QUESTIONS=[
   ["Who can see your videos?","Unlisted means anyone with the link.","visibility",[["unlisted","Unlisted"],["private","Private"],["public","Public"]]],
   ["Are your videos made for children?","This is about who watches, not who is in the video.","kids",[["yes","Yes"],["no","No"]]],
   ["Upload automatically?","Yes uploads each new video after 10 seconds.","auto",[["yes","Yes"],["no","No"]]],
-  ["Delete from this phone after successful upload?","Yes deletes our copy once YouTube has it.","del",[["yes","Yes"],["no","No"]]]];
+  ["Delete from this phone after successful upload?","Yes deletes our copy 24 hours after YouTube has it. We can't bring the original back from YouTube.","del",[["yes","Yes"],["no","No"]]]];
 /* Nothing is preselected on a first run: Next turns on after all four answers. */
 const choicesScreen=()=>setupStep(`<h3>Your choices</h3>${QUESTIONS.map(([t,sub,key,opts])=>`<div class="seg-label">${t}<small>${sub}</small></div><div class="seg" role="radiogroup" aria-label="${t}">${opts.map(([v,l])=>`<button type="button" role="radio" aria-checked="${S.cfg[key]===v}" data-do="cfg" data-arg="${key}:${v}">${l}</button>`).join("")}</div>`).join("")}${NOTICE}`,
   B("","Next","next","","",QUESTIONS.every(q=>S.cfg[q[2]])?"":"disabled"));
@@ -505,11 +507,11 @@ function addPhone(p){
   return video(p.id);
 }
 function phonePick(){
-  const sys=cur.name==="syspicker",left=PHONE.filter(pickable),n=chosen().length;
-  return `${bar(sys?"Android video picker":"Videos on this phone")}<p>${sys?"Android's own picker (pretend). Camcorder only gets the videos you pick here.":"Pick the videos to upload. They stay where they are on your phone."}</p>${left.length?left.map(p=>check(S.picked[p.id],p.title,p.folder+" &middot; "+fmt(p.len),"pickPhone",p.id)).join(""):"<p>All of these are already uploaded or uploading.</p>"}${FOOT}${NOTICE}${B("up",n?"Upload "+plural(n,"video","videos"):"Upload","uploadPicked","","",n?"":"disabled")}${B("","Not now","donePicking","text")}`;
+  const left=PHONE.filter(pickable),n=chosen().length;
+  return `${bar("Android video picker")}<p>Android's own picker (pretend). No permission is needed: Camcorder only gets the videos you pick here. They stay where they are.</p>${left.length?left.map(p=>check(S.picked[p.id],p.title,p.folder+" &middot; "+fmt(p.len),"pickPhone",p.id)).join(""):"<p>All of these are already uploaded or uploading.</p>"}${FOOT}${NOTICE}${B("up",n?"Upload "+plural(n,"video","videos"):"Upload","uploadPicked","","",n?"":"disabled")}${B("","Not now","donePicking","text")}`;
 }
 const existingScreen=()=>setupStep(`${head("grid","Videos already on this phone?",SAY.existing)}`,
-  `${B("grid","Show my videos","askFiles")}${B("video","Try a 5 second test first","test","alt")}${B("","Not now","next","text")}`);
+  `${B("grid","Pick my videos","pickVideos")}${B("video","Try a 5 second test first","test","alt")}${B("","Not now","next","text")}`);
 
 /* ---------- Google Photos ----------
    The app cannot list, sort or delete Google Photos items: the person picks them in Google's own picker. */
@@ -574,18 +576,15 @@ function uploadDownloads(list){
   if(!S.account){go("signedout");return}
   if(list.every(v=>v.del!==undefined)){startDownloads(list);return}
   cur.askIds=list.map(v=>v.id);
-  openDlg("Delete after upload?",`<p>Do you want to delete these downloaded videos once their upload is successful?</p><p>This deletes the copy in Download only, not the one in Google Photos. A ZIP is deleted only after every video in it has uploaded. Failed ones stay.</p>${B("","Keep","delChoice","","keep")}${B("trash","Delete after upload","delChoice","alt","delete")}`);
+  openDlg("Delete after upload?",`<p>Do you want to delete these downloaded videos 24 hours after their upload is successful?</p><p>This deletes the copy in Download only, not the one in Google Photos. A ZIP is deleted only after every video in it has uploaded. Failed ones stay.</p>${B("","Keep","delChoice","","keep")}${B("trash","Delete after upload","delChoice","alt","delete")}`);
 }
 function startDownloads(list){
   for(const v of list){v.state=S.offline?"waiting":"sending";v.pct=0}
   if(S.offline)go("offline");else render(false);
 }
-/* Called when a downloaded video has uploaded. A ZIP goes only when all of its videos did, all marked Delete. */
+/* A downloaded video is published. Its copy is due after 24 hours; a ZIP goes only when all of its videos have. */
 function cleanDownload(v){
-  if(!v.del)return;
-  v.gone=true;
-  const zip=S.zips[v.zip];
-  if(zip&&S.videos.filter(x=>x.zip===v.zip&&x.state==="done"&&x.del).length===zip.count)zip.deleted=true;
+  if(v.del&&!v.keep)v.due=true;
 }
 
 /* ---------- home ---------- */
@@ -630,13 +629,13 @@ function stopRec(reason){
   const {test,from,started}=cur,len=Math.max(1,Math.floor((Date.now()-started)/1000));
   stopScreenWork();
   cur={name:"saving",len,from};render(true);
-  if(reason!=="call"){if(!S.cfg.voice||!say("Recording stopped"))beep(660,330)}
+  if(!reason){if(!S.cfg.voice||!say("Recording stopped"))beep(660,330)}
   later(900,()=>{
     if(test){cur=from;past.push({...from});go("testdone",{},true);return}
     const v={id:S.nextId++,title:"Video "+(S.nextId-1),len,mb:Math.max(1,Math.round(len*{HD:.6,FHD:1.2,"4K":5}[S.cfg.quality])),state:"local",vis:S.cfg.visibility||"unlisted",kids:S.cfg.kids||"no"};
     S.videos.unshift(v);past=[{name:"home"}];
     const auto=S.cfg.auto==="yes"&&S.account&&!S.offline;
-    cur={name:"review",id:v.id,left:auto?10:0};render(true);
+    cur={name:"review",id:v.id,left:auto?10:0,note:reason==="left"?"We saved your video when you left the app.":""};render(true);
     if(S.silenced)toast("1 call was silenced while you recorded.");
     else if(reason==="call")toast("A call took the microphone. Your video was stopped and saved.");
     if(auto)countdownUpload();
@@ -666,13 +665,13 @@ function recScreen(){
 /* ---------- review and uploading ---------- */
 function reviewActions(v){
   if(v.state==="sending")return `${badge("","up","Uploading to YouTube <span data-pct>"+v.pct+"</span>%")}<div class="bar"><i style="width:${v.pct}%" data-bar></i></div>`;
-  if(v.state==="done")return `${badge("ok","check","On YouTube &middot; "+VIS[v.vis])}${v.gone?"<p>Deleted from this phone, as you chose.</p>":""}${B("share","Share","share","alt",v.id)}`;
+  if(v.state==="done")return `${v.prep?badge("","clock","YouTube is preparing your video"):v.due?badge("ok","check","On YouTube. The phone copy is removed after 24 hours."):badge("ok","check",(v.gone?"On YouTube only &middot; ":"On YouTube &middot; ")+VIS[v.vis])}${B("share","Share","share","alt",v.id)}`;
   if(cur.left)return `<p class="center" role="status">Uploading in <b data-left>${cur.left}</b> seconds</p><div class="pair">${B("","Wait","wait","alt")}${B("up","Upload now","upload","",v.id)}</div>`;
   return `${cur.held?badge("warn","clock","Not uploaded yet"):""}${B("up","Upload","upload","",v.id)}`;
 }
 function reviewScreen(){
   const v=video(),locked=v.state==="sending"||v.state==="done";
-  return `<h3>${I("check")} Recording stopped</h3><p>Saved on this phone. Length ${fmt(v.len)}.</p><fieldset ${locked?"disabled":""}><div class="thumb wide">${I("play")}</div>${field("Title",`<input aria-label="Title" data-set="v.title" maxlength="100" value="${esc(v.title)}">`)}${select("Who can see it","v.vis",[["unlisted","Unlisted: anyone with the link"],["private","Private: only you"],["public","Public: everyone"]])}${select("Made for children?","v.kids",[["no","No, not made for Kids"],["yes","Yes, made for Kids"]])}</fieldset>${FOOT}${locked?"":NOTICE}<div data-actions style="display:flex;flex-direction:column;gap:12px">${reviewActions(v)}</div>${B("video","Home","home","text")}`;
+  return `<h3>${I("check")} Recording stopped</h3>${cur.note?banner("check",cur.note):""}<p>Saved on this phone. Length ${fmt(v.len)}.</p><fieldset ${locked?"disabled":""}><div class="thumb wide">${I("play")}</div>${field("Title",`<input aria-label="Title" data-set="v.title" maxlength="100" value="${esc(v.title)}">`)}${field("Description (optional)",`<textarea aria-label="Description (optional)" data-set="v.desc" maxlength="5000">${esc(v.desc||"")}</textarea>`)}${select("Who can see it","v.vis",[["unlisted","Unlisted: anyone with the link"],["private","Private: only you"],["public","Public: everyone"]])}${select("Made for children?","v.kids",[["no","No, not made for Kids"],["yes","Yes, made for Kids"]])}</fieldset>${FOOT}${locked?"":NOTICE}<div data-actions style="display:flex;flex-direction:column;gap:12px">${reviewActions(v)}</div>${B("video","Home","home","text")}`;
 }
 function upload(id){
   const v=video(id);if(!v||["sending","downloading","paused","done"].includes(v.state))return;
@@ -684,24 +683,41 @@ function upload(id){
   if(S.limit){go("limit");return}
   v.state="sending";v.pct=0;v.vis=v.vis||S.cfg.visibility||"unlisted";render(false);
 }
+/* YouTube has processed the video. A chosen deletion only starts its 24 hours now; the copy stays. */
+function published(v){
+  if(S.cfg.del==="yes"&&!v.phone&&!v.gphotos&&!v.keep)v.due=true;
+  if(v.downloads)cleanDownload(v);
+  S.uploads++;
+  if(S.happy&&!S.rated&&Date.now()-S.happyAt>=WEEK)S.ratePending=true;
+}
+const sizeOf=v=>v.mb||Math.max(1,Math.round(v.len*1.2));
+const syncLater=()=>{document.getElementById("later").hidden=!S.videos.some(v=>v.due)};
+/* Presenter control: a day passes, and every copy that was due is removed. */
+function dayLater(){
+  const due=S.videos.filter(v=>v.due);
+  if(!due.length){toast("No phone copy is waiting to be removed.");return}
+  for(const v of due){v.due=false;v.gone=true;S.freed+=sizeOf(v)}
+  for(const [name,z] of Object.entries(S.zips))z.deleted=S.videos.filter(v=>v.zip===name&&v.gone).length===z.count;
+  if(!S.setup&&!["home","gallery","review","player"].includes(cur.name))home();else render(false);
+  syncLater();
+}
 /* One clock moves every download and upload, whichever screen is shown. */
 setInterval(()=>{
   let changed=false,done=false,moved=false;
   for(const v of S.videos){
-    if(v.state!=="sending"&&v.state!=="downloading")continue;
+    if(v.prep){moved=true;if(!--v.prep){changed=true;done=true;published(v)}continue}
+    if((v.state!=="sending"&&v.state!=="downloading")||v.slow)continue;
     moved=true;v.pct=Math.min(100,v.pct+5);
     if(v.flaky&&v.state==="sending"&&v.pct>=50){v.flaky=false;v.state="failed";changed=true;continue} /* demo: one upload drops once */
     if(v.pct<100)continue;
     changed=true;
     if(v.state==="downloading"){v.pct=0;v.state=S.offline?"waiting":S.account?"sending":"local"}
-    else{v.state="done";done=true;if(S.cfg.del==="yes"&&!v.phone&&!v.gphotos)v.gone=true;if(v.downloads)cleanDownload(v);
-      S.uploads++;
-      if(S.happy&&!S.rated&&Date.now()-S.happyAt>=WEEK)S.ratePending=true;
-      if(v.gone&&!S.freedShown){S.freedShown=true;S.freed=v.mb||Math.max(1,Math.round(v.len*1.2))}}
+    else{v.state="done";v.prep=6;toast("YouTube is preparing your video.")}
   }
   if(!moved){maybePrompt();return}
   if(changed){
     if(!dlg&&["gallery","review","player","home"].includes(cur.name))render(false);
+    syncLater();
     if(done&&!S.ratePending)toast("Published on YouTube (pretend).");
     return;
   }
@@ -712,14 +728,15 @@ setInterval(()=>{
 /* ---------- my videos, player, share ---------- */
 function item(v){
   const progress=word=>badge("","up",`${word} <span data-pct="${v.id}">${v.pct}</span>%`)+`<div class="bar"><i style="width:${v.pct}%" data-bar="${v.id}"></i></div>`;
-  const status=v.state==="sending"?progress("Uploading to YouTube"):v.state==="downloading"?progress("Downloading from Google Photos"):
+  const status=v.prep?badge("","clock","YouTube is preparing your video"):v.due?badge("ok","check","On YouTube. Phone copy removed after 24 hours"):v.slow?badge("warn","clock","Open Camcorder to finish"):v.state==="sending"?progress("Uploading to YouTube"):v.state==="downloading"?progress("Downloading from Google Photos"):
     {local:badge("warn","clock","Not uploaded yet"),waiting:badge("warn","wifi","Waiting for internet"),failed:badge("bad","help","Upload failed"),done:badge("ok","check",v.gone?"On YouTube only":"On YouTube"),paused:badge("warn","disk","Paused: not enough space")}[v.state];
   const from=v.gphotos?"From Google Photos":v.folder||"Recorded here";
   const unready=v.state==="downloading"||v.state==="paused";
   const main=v.state==="local"||v.state==="waiting"?B("up","Upload","upload","sm",v.id):v.state==="failed"?B("retry","Retry","upload","sm",v.id):B("play","Play","play","sm",v.id);
-  const cleanup=v.gphotos&&v.state==="done"?`<div class="full"><p class="why">Published. You can now delete the extra copies.</p>${v.gone?"":B("trash","Delete the phone copy","askDelete","sm alt",v.id)}${B("","Open Google Photos to delete it there","go","sm alt","gphotos")}</div>`:"";
+  const stay=(v.due?`<div class="full">${B("","Keep on phone","keepCopy","sm alt",v.id)}</div>`:"")+(v.slow?`<div class="full">${B("up","Finish now","finishNow","sm",v.id)}</div>`:"");
+  const cleanup=v.gphotos&&v.state==="done"&&!v.prep?`<div class="full"><p class="why">Published. You can now delete the extra copies.</p>${v.gone?"":B("trash","Delete the phone copy","askDelete","sm alt",v.id)}${B("","Open Google Photos to delete it there","go","sm alt","gphotos")}</div>`:"";
   const keep=v.gphotos&&["downloading","sending"].includes(v.state)?`<p class="full why">Keep the app open until this is done.</p>`:"";
-  return `<div class="item"><button type="button" class="thumb" style="border:0;cursor:pointer" data-do="play" data-arg="${v.id}" aria-label="Play ${esc(v.title)}" ${unready?"disabled":""}>${I("play")}</button><div><b>${esc(v.title)}</b>${status}<small class="why">${fmt(v.len)} &middot; ${from}${v.state==="failed"?" &middot; The connection dropped.":""}${v.downloads&&v.gone?" &middot; Deleted from Download":""}${v.zip?" &middot; From "+v.zip:""}</small></div>${v.state==="paused"?`<div class="full"><p class="why">Free some space on your phone, then resume.</p>${B("retry","Resume","resume","sm",v.id)}</div>`:unready?"":`<div class="pair">${main}${B("share","Share","share","sm alt",v.id)}</div>`}${keep}${cleanup}</div>`;
+  return `<div class="item"><button type="button" class="thumb" style="border:0;cursor:pointer" data-do="play" data-arg="${v.id}" aria-label="Play ${esc(v.title)}" ${unready?"disabled":""}>${I("play")}</button><div><b>${esc(v.title)}</b>${status}<small class="why">${fmt(v.len)} &middot; ${from}${v.state==="failed"?" &middot; The connection dropped.":""}${v.downloads&&v.gone?" &middot; Deleted from Download":""}${v.zip?" &middot; From "+v.zip:""}</small></div>${v.state==="paused"?`<div class="full"><p class="why">Free some space on your phone, then resume.</p>${B("retry","Resume","resume","sm",v.id)}</div>`:unready?"":`<div class="pair">${main}${B("share","Share","share","sm alt",v.id)}</div>`}${stay}${keep}${cleanup}</div>`;
 }
 /* Two tabs: files on this phone (our recordings and phone folders) and Google Photos. */
 function galleryScreen(){
@@ -727,13 +744,13 @@ function galleryScreen(){
   const tabs=`<div class="seg" role="tablist" aria-label="Where the videos are">${[["phone","On this phone"],["photos","Google Photos"]].map(([k,l])=>`<button type="button" role="tab" aria-selected="${tab===k}" data-do="tab" data-arg="${k}">${l}</button>`).join("")}</div>`;
   if(tab==="photos")return `${bar("My videos")}${tabs}${photosTab()}${FOOT}${B("disk","Pick downloaded files","pickFiles")}${B("","Choose large videos in Google Photos","gpOpen","alt")}`;
   const mine=S.videos.filter(v=>!v.gphotos||!v.gone);
-  const folders=S.dcim?"":`<div class="card"><p>Videos in your phone's folders (DCIM) are not shown yet.</p>${B("grid","Show videos from my phone","askFiles","sm alt")}</div>`;
+  const folders=`<div class="card"><p>Add videos from your phone. You pick them in Android's own picker.</p>${B("grid","Pick videos from my phone","pickVideos","sm alt")}</div>`;
   const n=pending().length,zips=Object.entries(S.zips).map(([name,z])=>`<p class="notice">${name}: ${z.deleted?"deleted from Download.":"still in Download."}</p>`).join("");
   return `${bar("My videos")}${tabs}${cur.note?banner("check",cur.note):""}${zips}${mine.length?NOTICE+mine.map(item).join(""):head("video","No recordings yet","Tap Record to make your first one.")}${folders}${FOOT}${n?B("up","Upload "+plural(n,"downloaded video","downloaded videos"),"uploadDownloads")+B("video","Record","record","alt"):B("video","Record","record")}`;
 }
 function playerScreen(){
   const v=video(),playing=cur.playing;
-  return `${bar(esc(v.title))}<div class="viewf">${I(playing?"clock":"play")}<div role="status">${playing?"Playing (pretend)":"Paused"}</div><div><span data-pos>${fmt(cur.pos||0)}</span> / ${fmt(v.len)}</div></div>${v.state==="done"?badge("ok","check","On YouTube &middot; "+VIS[v.vis]):badge("warn","clock","Only on this phone")}${B("share","Share","share","alt",v.id)}${v.gone?"":B("trash","Delete from phone","askDelete","alt",v.id)}${FOOT}${B("play",playing?"Pause":"Play","pause")}`;
+  return `${bar(esc(v.title))}<div class="viewf">${I(playing?"clock":"play")}<div role="status">${playing?"Playing (pretend)":"Paused"}</div><div><span data-pos>${fmt(cur.pos||0)}</span> / ${fmt(v.len)}</div></div>${v.prep?badge("","clock","YouTube is preparing your video"):v.state==="done"?badge("ok","check","On YouTube &middot; "+VIS[v.vis]):badge("warn","clock","Only on this phone")}${B("share","Share","share","alt",v.id)}${v.gone?"":B("trash","Delete from phone","askDelete","alt",v.id)}${FOOT}${B("play",playing?"Pause":"Play","pause")}`;
 }
 function playTick(){
   later(1000,()=>{
@@ -752,10 +769,9 @@ function shareDlg(v){
 /* ---------- one-time questions after uploads ----------
    One at a time, only on a calm screen, never while recording or uploading; showing it counts as asked. */
 const FACE=(colour,mouth)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="${colour}"/><circle cx="16.5" cy="19" r="3" fill="#2b1b00"/><circle cx="31.5" cy="19" r="3" fill="#2b1b00"/><path d="${mouth}" fill="none" stroke="#2b1b00" stroke-width="3" stroke-linecap="round"/></svg>`;
-const freedLine=()=>S.freed?`<p><b>${freedText()}</b></p>`:"";
 function askEase(){
   S.asked.ease=true;S.lastPrompt=S.uploads;
-  openDlg("How easy was it to upload your first video?",`${freedLine()}<div class="pair">${[["very-easy","Very easy"],["easy","Easy"],["difficult","Difficult"],["very-difficult","Very difficult"]].map(([v,t])=>B("",t,"ease","alt sm",v)).join("")}</div>${B("","Skip","close","text")}`);
+  openDlg("How easy was it to upload your first video?",`<div class="pair">${[["very-easy","Very easy"],["easy","Easy"],["difficult","Difficult"],["very-difficult","Very difficult"]].map(([v,t])=>B("",t,"ease","alt sm",v)).join("")}</div>${B("","Skip","close","text")}`);
 }
 function askLike(){
   S.asked.like=true;S.lastPrompt=S.uploads;
@@ -777,7 +793,7 @@ function maybePrompt(){
 const CHIPS=["Something isn't working","Speed or battery","Feature request","Design or ease of use","General comment","Other"];
 function feedbackForm(){
   cur.chips=cur.chips||[];
-  return `<div class="top"><button type="button" data-do="back" aria-label="Close feedback">${I("back")}</button><span>Feedback</span></div>${HEAD}<div class="fb">${brand}</div><p>Sorry about that. What should we fix?</p><div class="chips" role="group" aria-label="What is it about?">${CHIPS.map((c,i)=>`<button type="button" class="chip" aria-pressed="${cur.chips.includes(i)}" data-do="chip" data-arg="${i}">${c}</button>`).join("")}</div>${field("Your feedback",`<textarea aria-label="Your feedback" data-fb="text" maxlength="2000">${esc(cur.text||"")}</textarea>`)}<p class="count-note"><span data-count>${(cur.text||"").length}</span> / 2000</p>${field("Email (optional)",`<input type="email" aria-label="Email (optional)" data-fb="mail" maxlength="100" autocomplete="off" placeholder="name@example.com" value="${esc(cur.mail||"")}">`)}<p class="notice">Demo only. Nothing is sent. Please do not type personal details.</p>${FOOT}<p data-err role="alert" style="color:var(--red)" hidden></p>${B("mail","Send feedback","sendFeedback")}${B("","Close","back","text")}`;
+  return `<div class="top"><button type="button" data-do="back" aria-label="Close feedback">${I("back")}</button><span>Feedback</span></div>${HEAD}<div class="fb">${brand}</div><p>Sorry about that. What should we fix?</p><div class="chips" role="group" aria-label="What is it about?">${CHIPS.map((c,i)=>`<button type="button" class="chip" aria-pressed="${cur.chips.includes(i)}" data-do="chip" data-arg="${i}">${c}</button>`).join("")}</div>${field("Your feedback",`<textarea aria-label="Your feedback" data-fb="text" maxlength="2000">${esc(cur.text||"")}</textarea>`)}<p class="count-note"><span data-count>${(cur.text||"").length}</span> / 2000</p>${field("Email (optional)",`<input type="email" aria-label="Email (optional)" data-fb="mail" maxlength="100" autocomplete="off" placeholder="name@example.com" value="${esc(cur.mail||"")}">`)}<p class="notice">Sent with your feedback: ${SENT_WITH}.</p><p class="notice">Demo only. Nothing is sent. Please do not type personal details.</p>${FOOT}<p data-err role="alert" style="color:var(--red)" hidden></p>${B("mail","Send feedback","sendFeedback")}${B("","Close","back","text")}`;
 }
 
 /* ---------- settings, help and support ---------- */
@@ -790,7 +806,7 @@ ${seg("Video shape","9:16 is tall, 3:4 is wider.","shape",["9:16","3:4"])}
 ${row("Silence calls while recording",S.cfg.silence?"Calls will not interrupt you":"Off: a call can stop your video",tog("silence","Silence calls while recording"))}
 ${select("Who can see new videos","visibility",[["unlisted","Unlisted"],["private","Private"],["public","Public"]])}
 ${row("Upload automatically","After 10 seconds",tog("auto","Upload automatically"))}
-${row("Delete after successful upload","From this phone",tog("del","Delete after successful upload"))}
+${row("Delete after successful upload","24 hours after YouTube has it",tog("del","Delete after successful upload"))}
 ${row("Use mobile data","Off means Wi-Fi only",tog("data","Use mobile data"))}
 ${langField()}
 ${row("YouTube account",S.account||"Not signed in","")}
@@ -804,7 +820,8 @@ ${B("help","Help &amp; support","go","sm alt","help")}${B("retry","Replay setup"
 const DOCS={privacy:["Privacy policy","mecres.com privacy page"],terms:["YouTube Terms of Service","youtube.com/terms"],google:["Google permissions","Google Account, third-party access"],googlepp:["Google Privacy Policy","policies.google.com/privacy"],verify:["Verify your channel","youtube.com/verify"]};
 const faq=(q,a)=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`;
 const helpScreen=()=>`${bar("Help &amp; support")}${faq("How do I upload again?","Open My videos and tap Retry.")}${faq("Where are my videos?","Inside Camcorder, under My videos. Not in the phone's photo gallery.")}${faq("What if I uninstall the app?",`Videos that are not on YouTube are lost, unless you tick "Keep app data".`)}${FOOT}${B("mail","Contact Support","go","","support")}${B("chat","Send Feedback","go","alt","feedback")}`;
-const formScreen=(title,label,button,kind)=>()=>`${bar(title)}<div class="webbar">${I("lock")}<span dir="ltr">mecres.com/support</span></div><p>Pretend web page. Nothing is sent. Please do not type personal details.</p>${kind==="ticket"?field("Your email (for a reply)",'<input aria-label="Your email (for a reply)" autocomplete="off" placeholder="name@example.com">'):""}${field(label,`<textarea aria-label="${label}" data-msg maxlength="500"></textarea>`)}<p data-err role="alert" style="color:var(--red)" hidden>Please write a few words first.</p>${FOOT}${B(kind==="ticket"?"mail":"chat",button,"send","",kind)}`;
+const SENT_WITH="App version 1.0 (demo), Android 15, language en-GB";
+const formScreen=(title,label,button,kind)=>()=>`${bar(title)}<p class="notice">Demo only. Nothing is sent. Please do not type personal details.</p>${kind==="ticket"?field("Your email (for a reply)",'<input aria-label="Your email (for a reply)" autocomplete="off" placeholder="name@example.com">'):""}${field(label,`<textarea aria-label="${label}" data-msg maxlength="500"></textarea>`)}${kind==="feedback"?`<p class="notice">Sent with your feedback: ${SENT_WITH}.</p>`:""}<p data-err role="alert" style="color:var(--red)" hidden>Please write a few words first.</p>${FOOT}${B(kind==="ticket"?"mail":"chat",button,"send","",kind)}`;
 
 const SCREENS={
   intro1:slide("video","Record. It goes to YouTube.",true),
@@ -823,7 +840,7 @@ const SCREENS={
   nochannel:noChannelScreen,verify:verifyScreen,
   ytpage:pretendPage("Create a channel","youtube.com","YouTube's own page (pretend). You would check the name and tap Create channel.","I created it","channel"),
   ytverify:pretendPage("Verify your phone","youtube.com/verify","YouTube's own page (pretend). Type nothing here: this demo does not ask for a phone number or code.","I verified it","verify"),
-  choices:choicesScreen,existing:existingScreen,pickphone:phonePick,syspicker:phonePick,
+  choices:choicesScreen,existing:existingScreen,pickphone:phonePick,
   gpicker:gpickerScreen,gpcheck:gpCheckScreen,filepicker:filePickerScreen,unzip:unzipScreen,dislike:feedbackForm,
   gphotos:()=>`${bar("Google Photos (pretend)")}<p>Camcorder cannot delete anything in Google Photos. You do it here yourself:</p>${steps(["Open the video.","Tap the bin icon.","Empty the bin in Google Photos to free the space."])}${FOOT}${B("","Back to Camcorder","back")}`,
   testdone:()=>sorry("check","It works","The test video was not kept and will not be uploaded.",["Finish","afterTest"]),
@@ -848,7 +865,7 @@ const SCREENS={
   signedout:()=>sorry("user","You are signed out","Sign in to upload. Your videos stay on this phone.",["Sign in with YouTube","go","google"]),
   rescued:()=>sorry("check","We rescued a video","The app closed while recording. Your video is saved.",["Play","play",cur.id],["Later","home"]),
   uninstall:()=>sorry("disk","Some videos are only on this phone",`${plural(onlyHere().length,"video is","videos are")} not on YouTube yet. Uninstalling Camcorder would lose them, unless you tick "Keep app data" when Android asks. The app cannot show a message at the moment you uninstall, so we tell you now.`,["Show my videos","go","gallery"],["OK","home"]),
-  supportoff:()=>`${bar("Contact Support")}${sorry("wifi","No internet","Try again when you are online, or visit mecres.com/support on another device. Nothing is queued.",["Retry page","retryPage"])}`
+  supportoff:()=>`${bar("Contact Support")}${sorry("wifi","No internet","Try again when you are online, or visit mecres.com/support on another device. Nothing is queued.",["Try again","retryPage"])}`
 };
 
 /* ---------- actions (every button in the phone has data-do) ---------- */
@@ -872,13 +889,7 @@ const ACTIONS={
   },
   ytDone:what=>{S[what==="channel"?"channel":"verified"]=true;back();checkAccount()},
   skipVerify:()=>signedIn("Skipped. Videos over 15 minutes will wait until you verify."),
-  askFiles:()=>openDlg("Allow Camcorder to see the videos on your phone?",`<p>Android asks (pretend). Nothing on your real phone is read.</p>${B("","Allow","files","","yes")}${B("","Don't allow","files","alt","no")}`),
-  files:a=>{
-    S.dcim=a==="yes";S.picked={};
-    if(S.dcim)PHONE.forEach(addPhone);
-    if(cur.name==="gallery"&&S.dcim){closeDlg();return}
-    go(S.dcim?"pickphone":"syspicker");
-  },
+  pickVideos:()=>{S.picked={};go("pickphone")},
   pickPhone:id=>{S.picked[id]=!S.picked[id];render(false)},
   uploadPicked:()=>{
     const list=chosen();
@@ -892,6 +903,8 @@ const ACTIONS={
   gpOpen:()=>{S.gp={};go("gpicker")},
   pickGp:id=>{S.gp[id]=!S.gp[id];render(false)},
   gpStart,
+  keepCopy:id=>{const v=video(id);v.due=false;v.keep=true;syncLater();render(false);toast("This copy stays on your phone.")},
+  finishNow:id=>{const v=video(id);v.slow=false;dlg=null;render(false)},
   freedOk:()=>{S.freed=0;render(false)},
   ease:()=>{closeDlg();toast("Thank you. Nothing was sent from this demo.")},
   like:kind=>{if(kind==="happy"){S.happy=true;S.happyAt=Date.now();askReview()}else go("dislike")},
@@ -914,9 +927,9 @@ const ACTIONS={
   saveDcim:()=>{
     const list=S.videos.filter(v=>!v.phone&&!v.gone&&v.state!=="done"&&v.state!=="paused");
     for(const v of list)Object.assign(v,{phone:true,gphotos:false,folder:"DCIM/Camcorder",state:"local"});
-    S.dcim=true;past=[{name:"home"}];go("gallery",{},true);toast(plural(list.length,"video","videos")+" saved to DCIM (pretend).");
+    past=[{name:"home"}];go("gallery",{},true);toast(plural(list.length,"video","videos")+" saved to DCIM (pretend).");
   },
-  replay:()=>{Object.assign(S,{setup:true,uploads:0,lastPrompt:0,asked:{},freed:0,freedShown:false,happy:false,rated:false,ratePending:false});go("intro1")},
+  replay:()=>{Object.assign(S,{setup:true,uploads:0,lastPrompt:0,asked:{},freed:0,happy:false,rated:false,ratePending:false});go("intro1")},
   record:()=>{if(S.camOff)go("camoff");else if(S.micOff)go("micoff");else startCount(false,false)},
   test:()=>startCount(true,false),
   stop:()=>stopRec(),
@@ -939,7 +952,7 @@ const ACTIONS={
   shareTo:kind=>openDlg(kind==="link"?"Send the link":"Send the video file",`<p>Android's share menu (pretend). Nothing is sent.</p><div class="sheet-apps">${["Messages","Email","Family chat"].map(n=>B("",n,"shared","alt sm",n)).join("")}</div>${B("","Cancel","close","text")}`),
   shared:to=>{closeDlg();toast(`Demo only: nothing was sent to ${to}.`)},
   askDelete:id=>{const v=video(id);openDlg(v.state==="done"?"Delete from phone?":"Delete the only copy?",`<p>${v.state==="done"?"This removes it from your phone. It stays on YouTube.":v.phone?"This video is in your phone's folder and is not on YouTube. If you delete it, it is gone. Android will ask you to confirm.":"This video is not on YouTube. If you delete it, it is gone."}</p>${B("trash","Delete","remove","red",v.id)}${B("","Keep","close","alt")}`)},
-  remove:id=>{const v=video(id),tab=cur.tab||(v.gphotos?"photos":"phone");if(v.state==="done")v.gone=true;else S.videos=S.videos.filter(x=>x!==v);if(v.phone)S.videos=S.videos.filter(x=>x!==v);dlg=null;stopScreenWork();past=[{name:"home"}];cur={name:"gallery",tab};render(true);toast("Deleted from this phone (pretend).")},
+  remove:id=>{const v=video(id),tab=cur.tab||(v.gphotos?"photos":"phone");if(v.state==="done"){v.gone=true;v.due=false}else S.videos=S.videos.filter(x=>x!==v);if(v.phone)S.videos=S.videos.filter(x=>x!==v);dlg=null;stopScreenWork();past=[{name:"home"}];cur={name:"gallery",tab};render(true);toast("Deleted from this phone (pretend).")},
   toggle:key=>{
     if(key==="silence"){
       if(!S.cfg.silence&&!S.dnd){go("dndask");return}
@@ -1004,7 +1017,16 @@ const SITUATIONS=[
   ["Videos not uploaded yet (uninstall warning)",()=>go("uninstall")],
   ["Support page with no internet",()=>{S.offline=true;go("supportoff")}],
   ["Uploads stopped working",()=>{S.stopped=true;go("stopped")}],
-  ["First upload frees space",()=>{S.cfg.del="yes";render(true);upload(1)}],
+  ["First upload",()=>{S.cfg.del="yes";render(true);upload(1)}],
+  ["24 hours later",()=>{
+    if(!S.videos.some(v=>v.due)){ready();S.cfg.del="yes";Object.assign(S.videos[0],{state:"done",due:true,vis:"unlisted"});render(true)}
+    dayLater();
+  },true,true],
+  ["Left the app while recording",()=>{record(false,false,{name:"home"});past=[{name:"home"}];later(1500,()=>stopRec("left"))},true],
+  ["Automatic upload is slow",()=>{
+    S.cfg.auto="yes";Object.assign(S.videos[0],{state:"sending",slow:true,pct:20,vis:"unlisted"});render(true);
+    openDlg("Open Camcorder to finish",`<p>Notification (pretend). Your video is still uploading slowly.</p>${B("up","Finish now","finishNow","",1)}${B("","Later","close","text")}`);
+  }],
   ["Question: how easy was the first upload",()=>{render(true);askEase()},true],
   ["Question: how do you like Camcorder",()=>{render(true);askLike()},true],
   ["Happy: review on Capterra",()=>{S.asked.like=true;S.happy=true;S.happyAt=Date.now();render(true);askReview()},true],
@@ -1014,7 +1036,7 @@ const SITUATIONS=[
     if(!S.happy){toast('First answer "I like it" to "How do you like Camcorder?", then try this.');return}
     if(S.rated){toast("The rating card shows only once. Press Restart to try again.");return}
     if(!S.account){toast("Sign in first.");return}
-    S.happyAt=Date.now()-8*864e5;S.freed=0;S.freedShown=true;
+    S.happyAt=Date.now()-8*864e5;S.freed=0;
     S.videos.unshift({id:S.nextId++,title:"Sunday walk",len:30,mb:36,state:"sending",pct:0,vis:"unlisted",kids:"no"});
     dlg=null;past=[];go("home",{},true);
   },true,true]
@@ -1032,10 +1054,12 @@ function situation(i){
 function restart(show=true){
   stopScreenWork();clearTimeout(toastTimer);document.querySelectorAll(".toast").forEach(e=>e.remove());
   S=fresh();past=[];dlg=null;cur={name:"intro1"};
+  syncLater();
   if(show)render(true);
 }
 
 /* ---------- wiring ---------- */
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&cur.name==="rec")stopRec("left")});
 darkQuery.addEventListener("change",()=>render(false));
 const sits=document.getElementById("sits"),sit=document.getElementById("sit");
 const regions=document.getElementById("regions");
@@ -1048,18 +1072,19 @@ regions.addEventListener("click",e=>{
 sits.innerHTML=SITUATIONS.map(([name],i)=>`<button type="button" data-sit="${i}">${name}</button>`).join("");
 sits.addEventListener("click",e=>{const b=e.target.closest("[data-sit]");if(b){sit.open=false;situation(+b.dataset.sit)}});
 document.getElementById("back").addEventListener("click",back);
+document.getElementById("later").addEventListener("click",()=>{sit.open=false;dayLater()});
 document.getElementById("restart").addEventListener("click",()=>{sit.open=false;restart()});
 phone.addEventListener("click",e=>{
   const b=e.target.closest("[data-do]");
   if(b&&!b.disabled)ACTIONS[b.dataset.do](b.dataset.arg);
 });
-phone.addEventListener("focusin",e=>{if(e.target.matches("input,select"))hold()});
+phone.addEventListener("focusin",e=>{if(e.target.matches("input,select,textarea"))hold()});
 phone.addEventListener("input",e=>{
   const fb=e.target.dataset.fb;
   if(fb){cur[fb]=e.target.value;const n=app.querySelector("[data-count]");if(fb==="text"&&n)n.textContent=e.target.value.length;return}
-if(e.target.dataset.set==="v.title")video().title=e.target.value});
+const set=e.target.dataset.set;if(set==="v.title"||set==="v.desc")video()[set.slice(2)]=e.target.value});
 phone.addEventListener("change",e=>{
-  const key=e.target.dataset.set;if(!key||key==="v.title")return;
+  const key=e.target.dataset.set;if(!key||key==="v.title"||key==="v.desc")return;
   const value=e.target.value;
   if(key.startsWith("v.")){video()[key.slice(2)]=value;return}
   if(key==="visibility"&&value==="public"){ /* second confirmation; the old choice stays until then */

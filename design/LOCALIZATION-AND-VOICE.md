@@ -1,5 +1,7 @@
 # Localization and voice audio plan (design only, 2026-12-23; no audio generated)
 
+> **2026-12-24: this is phase 4.** The cue and phrase list below predates the nine-step setup, and support is now native instead of a web page. Redo both before starting. See PHASES-2-TO-4.md section 6.
+
 ## 1. What Battery Doctor actually used
 
 **Evidence**
